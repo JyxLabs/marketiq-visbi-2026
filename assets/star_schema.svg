@@ -1,0 +1,171 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 680" width="1120" height="680" font-family="Segoe UI, -apple-system, BlinkMacSystemFont, Roboto, Helvetica, Arial, sans-serif">
+  <defs>
+    <filter id="shadow" x="-4%" y="-4%" width="108%" height="112%">
+      <feDropShadow dx="0" dy="3" stdDeviation="4" flood-color="#1E293B" flood-opacity="0.08"/>
+    </filter>
+    <marker id="arrow-many" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 8 5 L 0 9 z" fill="#64748B"/>
+    </marker>
+  </defs>
+
+  <!-- Background -->
+  <rect width="1120" height="680" rx="14" fill="#F8FAFC"/>
+  <rect x="1" y="1" width="1118" height="678" rx="13" fill="none" stroke="#E2E8F0" stroke-width="1.5"/>
+
+  <!-- Header -->
+  <text x="36" y="42" font-size="20" font-weight="700" fill="#0F172A">MARKETIQ Semantic Model: 7-Table Star Schema + Bridge &amp; Helper Tables</text>
+  <text x="36" y="64" font-size="13" fill="#475569">Scoped from 11 raw tables (106,149 rows) into 2 Fact tables, 4 Dimensions, 1 Custom Month Bridge, and 2 DAX Helper tables</text>
+
+  <!-- Legend -->
+  <g transform="translate(760, 26)">
+    <rect x="0" y="0" width="12" height="12" rx="3" fill="#635BFF"/>
+    <text x="18" y="11" font-size="11.5" fill="#334155">Fact Table (2)</text>
+    <rect x="112" y="0" width="12" height="12" rx="3" fill="#0EA5E9"/>
+    <text x="130" y="11" font-size="11.5" fill="#334155">Dimension (4)</text>
+    <rect x="224" y="0" width="12" height="12" rx="3" fill="#F59E0B"/>
+    <text x="242" y="11" font-size="11.5" fill="#334155">Bridge (1)</text>
+    <rect x="0" y="20" width="12" height="12" rx="3" fill="#10B981"/>
+    <text x="18" y="31" font-size="11.5" fill="#334155">Helper / Parameter (2)</text>
+  </g>
+
+  <!-- Relationship Lines -->
+  <g stroke="#64748B" stroke-width="1.8" fill="none">
+    <!-- dim_date -> fact_marketing (date_id) -->
+    <path d="M 275 182 L 355 182 L 355 280 L 400 280" marker-end="url(#arrow-many)"/>
+    <!-- dim_date -> dim_month (month_key / month_name) -->
+    <path d="M 275 142 L 455 142" stroke-dasharray="5,3"/>
+    <!-- dim_month -> fact_budget (month_key) -->
+    <path d="M 665 142 L 735 142 L 735 280 L 765 280" marker-end="url(#arrow-many)"/>
+    <!-- dim_ad_content -> fact_marketing (ad_id) -->
+    <path d="M 275 510 L 355 510 L 355 390 L 400 390" marker-end="url(#arrow-many)"/>
+    <!-- dim_channel -> fact_marketing (channel_id) -->
+    <path d="M 520 530 L 520 458" marker-end="url(#arrow-many)"/>
+    <!-- dim_channel -> fact_budget (channel_id) -->
+    <path d="M 600 530 L 600 492 L 850 492 L 850 436" marker-end="url(#arrow-many)"/>
+    <!-- dim_campaign -> fact_marketing (campaign_id) -->
+    <path d="M 790 545 L 660 545 L 660 365 L 642 365" marker-end="url(#arrow-many)"/>
+    <!-- dim_campaign -> fact_budget (campaign_id) -->
+    <path d="M 915 510 L 915 436" marker-end="url(#arrow-many)"/>
+  </g>
+
+  <!-- Cardinality Labels -->
+  <g font-size="11" font-weight="700" fill="#475569">
+    <text x="283" y="176">1</text><text x="387" y="274">*</text>
+    <text x="283" y="136">*</text><text x="441" y="136">1</text>
+    <text x="673" y="136">1</text><text x="752" y="274">*</text>
+    <text x="283" y="504">1</text><text x="387" y="384">*</text>
+    <text x="506" y="522">1</text><text x="506" y="472">*</text>
+    <text x="606" y="522">1</text><text x="856" y="452">*</text>
+    <text x="774" y="539">1</text><text x="647" y="359">*</text>
+    <text x="921" y="502">1</text><text x="921" y="452">*</text>
+  </g>
+
+  <!-- 1. dim_date_clean (Top Left) -->
+  <g transform="translate(36, 100)" filter="url(#shadow)">
+    <rect width="239" height="160" rx="8" fill="#FFFFFF" stroke="#CBD5E1"/>
+    <path d="M 0 8 Q 0 0 8 0 L 231 0 Q 239 0 239 8 L 239 34 L 0 34 Z" fill="#0EA5E9"/>
+    <text x="12" y="22" font-size="13" font-weight="700" fill="#FFFFFF">dim_date_clean</text>
+    <text x="227" y="21" font-size="11" fill="#E0F2FE" text-anchor="end">365 rows</text>
+    <text x="12" y="54" font-size="11.5" font-weight="700" fill="#0F172A">PK  date_id (YYYYMMDD)</text>
+    <text x="12" y="74" font-size="11.5" fill="#334155">FK  month_key (YYYY-MM)</text>
+    <text x="12" y="94" font-size="11.5" fill="#475569">date, year, quarter, month</text>
+    <text x="12" y="114" font-size="11.5" fill="#475569">month_name, day_name</text>
+    <text x="12" y="134" font-size="11.5" fill="#475569">is_weekend, is_holiday</text>
+    <text x="12" y="152" font-size="11.5" fill="#475569">campaign_season</text>
+  </g>
+
+  <!-- 2. dim_month_clean (Top Center - Bridge) -->
+  <g transform="translate(455, 92)" filter="url(#shadow)">
+    <rect width="210" height="118" rx="8" fill="#FFFFFF" stroke="#FCD34D" stroke-width="1.5"/>
+    <path d="M 0 8 Q 0 0 8 0 L 202 0 Q 210 0 210 8 L 210 34 L 0 34 Z" fill="#F59E0B"/>
+    <text x="12" y="22" font-size="13" font-weight="700" fill="#FFFFFF">dim_month_clean</text>
+    <text x="198" y="21" font-size="11" fill="#FEF3C7" text-anchor="end">12 rows</text>
+    <text x="12" y="54" font-size="11.5" font-weight="700" fill="#0F172A">PK  month_key (YYYY-MM)</text>
+    <text x="12" y="74" font-size="11.5" fill="#475569">month_name, month_num</text>
+    <text x="12" y="94" font-size="11.5" fill="#475569">quarter, year</text>
+    <text x="12" y="110" font-size="10.5" fill="#B45309">Bridge: daily date to monthly budget</text>
+  </g>
+
+  <!-- 3. fact_marketing_clean (Center Left) -->
+  <g transform="translate(402, 240)" filter="url(#shadow)">
+    <rect width="240" height="216" rx="8" fill="#FFFFFF" stroke="#A5B4FC" stroke-width="1.5"/>
+    <path d="M 0 8 Q 0 0 8 0 L 232 0 Q 240 0 240 8 L 240 36 L 0 36 Z" fill="#635BFF"/>
+    <text x="12" y="23" font-size="13.5" font-weight="700" fill="#FFFFFF">fact_marketing_clean</text>
+    <text x="228" y="22" font-size="11" fill="#E0E7FF" text-anchor="end">15,849 rows</text>
+    <text x="12" y="56" font-size="11.5" font-weight="600" fill="#312E81">FK  date_id, channel_id</text>
+    <text x="12" y="74" font-size="11.5" font-weight="600" fill="#312E81">FK  campaign_id, ad_id</text>
+    <line x1="12" y1="84" x2="228" y2="84" stroke="#E2E8F0"/>
+    <text x="12" y="102" font-size="11.5" fill="#334155">impressions, reach, clicks</text>
+    <text x="12" y="120" font-size="11.5" fill="#334155">spend, revenue, refund_amount</text>
+    <text x="12" y="138" font-size="11.5" fill="#334155">sessions, add_to_cart, checkout</text>
+    <text x="12" y="156" font-size="11.5" fill="#334155">purchases, discount_amount</text>
+    <text x="12" y="176" font-size="11.5" fill="#475569">is_revenue_negative (flag)</text>
+    <text x="12" y="194" font-size="11.5" fill="#475569">Campaign Day (calc col)</text>
+    <text x="12" y="209" font-size="10.5" fill="#64748B">kol_id (NULL by-design for non-KOL)</text>
+  </g>
+
+  <!-- 4. fact_budget_clean (Center Right) -->
+  <g transform="translate(766, 248)" filter="url(#shadow)">
+    <rect width="230" height="186" rx="8" fill="#FFFFFF" stroke="#A5B4FC" stroke-width="1.5"/>
+    <path d="M 0 8 Q 0 0 8 0 L 222 0 Q 230 0 230 8 L 230 36 L 0 36 Z" fill="#635BFF"/>
+    <text x="12" y="23" font-size="13.5" font-weight="700" fill="#FFFFFF">fact_budget_clean</text>
+    <text x="218" y="22" font-size="11" fill="#E0E7FF" text-anchor="end">228 rows</text>
+    <text x="12" y="56" font-size="11.5" font-weight="600" fill="#312E81">FK  month_key</text>
+    <text x="12" y="74" font-size="11.5" font-weight="600" fill="#312E81">FK  channel_id, campaign_id</text>
+    <line x1="12" y1="84" x2="218" y2="84" stroke="#E2E8F0"/>
+    <text x="12" y="102" font-size="11.5" fill="#334155">planned_budget (float)</text>
+    <text x="12" y="120" font-size="11.5" fill="#334155">actual_spend (float)</text>
+    <text x="12" y="138" font-size="11.5" fill="#334155">budget_utilization_pct</text>
+    <text x="12" y="156" font-size="11.5" fill="#334155">budget_variance</text>
+    <text x="12" y="174" font-size="11.5" fill="#475569">approval_status</text>
+  </g>
+
+  <!-- 5. dim_ad_content_clean (Bottom Left) -->
+  <g transform="translate(36, 442)" filter="url(#shadow)">
+    <rect width="239" height="152" rx="8" fill="#FFFFFF" stroke="#CBD5E1"/>
+    <path d="M 0 8 Q 0 0 8 0 L 231 0 Q 239 0 239 8 L 239 34 L 0 34 Z" fill="#0EA5E9"/>
+    <text x="12" y="22" font-size="13" font-weight="700" fill="#FFFFFF">dim_ad_content_clean</text>
+    <text x="227" y="21" font-size="11" fill="#E0F2FE" text-anchor="end">194 rows</text>
+    <text x="12" y="54" font-size="11.5" font-weight="700" fill="#0F172A">PK  ad_id</text>
+    <text x="12" y="74" font-size="11.5" fill="#475569">creative_type (Title Case)</text>
+    <text x="12" y="94" font-size="11.5" fill="#475569">content_angle (Title Case)</text>
+    <text x="12" y="114" font-size="11.5" fill="#475569">CTA, headline, offer_type</text>
+    <text x="12" y="134" font-size="11.5" fill="#475569">ad_format, landing_page</text>
+  </g>
+
+  <!-- 6. dim_channel_clean (Bottom Center) -->
+  <g transform="translate(425, 530)" filter="url(#shadow)">
+    <rect width="215" height="122" rx="8" fill="#FFFFFF" stroke="#CBD5E1"/>
+    <path d="M 0 8 Q 0 0 8 0 L 207 0 Q 215 0 215 8 L 215 34 L 0 34 Z" fill="#0EA5E9"/>
+    <text x="12" y="22" font-size="13" font-weight="700" fill="#FFFFFF">dim_channel_clean</text>
+    <text x="203" y="21" font-size="11" fill="#E0F2FE" text-anchor="end">12 rows</text>
+    <text x="12" y="54" font-size="11.5" font-weight="700" fill="#0F172A">PK  channel_id</text>
+    <text x="12" y="74" font-size="11.5" fill="#475569">channel_name, channel_type</text>
+    <text x="12" y="94" font-size="11.5" fill="#475569">platform, paid_or_organic</text>
+    <text x="12" y="112" font-size="11.5" fill="#475569">objective_default</text>
+  </g>
+
+  <!-- 7. dim_campaign_clean (Bottom Right) -->
+  <g transform="translate(790, 510)" filter="url(#shadow)">
+    <rect width="240" height="142" rx="8" fill="#FFFFFF" stroke="#CBD5E1"/>
+    <path d="M 0 8 Q 0 0 8 0 L 232 0 Q 240 0 240 8 L 240 34 L 0 34 Z" fill="#0EA5E9"/>
+    <text x="12" y="22" font-size="13" font-weight="700" fill="#FFFFFF">dim_campaign_clean</text>
+    <text x="228" y="21" font-size="11" fill="#E0F2FE" text-anchor="end">62 rows</text>
+    <text x="12" y="54" font-size="11.5" font-weight="700" fill="#0F172A">PK  campaign_id</text>
+    <text x="12" y="74" font-size="11.5" fill="#475569">campaign_name, objective</text>
+    <text x="12" y="94" font-size="11.5" fill="#475569">start_date, end_date</text>
+    <text x="12" y="114" font-size="11.5" fill="#475569">duration_days (Ad Fatigue)</text>
+    <text x="12" y="132" font-size="11.5" fill="#475569">funnel_stage, campaign_status</text>
+  </g>
+
+  <!-- Helper Tables (Top Right - Disconnected) -->
+  <g transform="translate(820, 92)" filter="url(#shadow)">
+    <rect width="264" height="118" rx="8" fill="#FFFFFF" stroke="#6EE7B7" stroke-width="1.5"/>
+    <path d="M 0 8 Q 0 0 8 0 L 256 0 Q 264 0 264 8 L 264 34 L 0 34 Z" fill="#10B981"/>
+    <text x="12" y="22" font-size="12.5" font-weight="700" fill="#FFFFFF">DAX Helper &amp; Parameter Tables</text>
+    <text x="12" y="56" font-size="11.5" font-weight="700" fill="#065F46">_KPI Measures</text>
+    <text x="12" y="72" font-size="11" fill="#475569">24 measures: ROAS, CTR, CVR, Fatigue</text>
+    <text x="12" y="94" font-size="11.5" font-weight="700" fill="#065F46">Budget Simulator (What-If)</text>
+    <text x="12" y="110" font-size="11" fill="#475569">GENERATESERIES for revenue projection</text>
+  </g>
+</svg>
